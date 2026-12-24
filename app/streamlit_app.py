@@ -38,6 +38,28 @@ ARTIFACT_HASHES = Path(os.environ.get("PLANT_DISEASE_ARTIFACT_HASHES", PROJECT_R
 MAX_UPLOAD_MB = float(os.environ.get("PLANT_DISEASE_MAX_UPLOAD_MB", DEFAULT_MAX_UPLOAD_MB))
 MAX_UPLOAD_BYTES = int(MAX_UPLOAD_MB * 1024 * 1024)
 UI_CSS = Path(__file__).resolve().parent / "ui" / "styles.css"
+MODEL_ARTIFACT_RELATIVE_PATHS = (
+    "outputs/transfer_learning_mobilenetv2_run_01/best_model.keras",
+    "outputs/data_preparation/label_mapping.csv",
+    "outputs/final_evaluation_gradcam_01/artifact_hashes.json",
+)
+PUBLIC_CLASS_REGISTER = {
+    0: "Pepper__bell___Bacterial_spot",
+    1: "Pepper__bell___healthy",
+    2: "Potato___Early_blight",
+    3: "Potato___Late_blight",
+    4: "Potato___healthy",
+    5: "Tomato_Bacterial_spot",
+    6: "Tomato_Early_blight",
+    7: "Tomato_Late_blight",
+    8: "Tomato_Leaf_Mold",
+    9: "Tomato_Septoria_leaf_spot",
+    10: "Tomato_Spider_mites_Two_spotted_spider_mite",
+    11: "Tomato__Target_Spot",
+    12: "Tomato__Tomato_YellowLeaf__Curl_Virus",
+    13: "Tomato__Tomato_mosaic_virus",
+    14: "Tomato_healthy",
+}
 
 
 @st.cache_resource(show_spinner="Loading the MobileNetV2 checkpoint once...")
@@ -110,7 +132,7 @@ def start_new_scan() -> None:
     st.rerun()
 
 
-def render_header(predictor: PlantDiseasePredictor) -> None:
+def render_header(predictor: PlantDiseasePredictor | None) -> None:
     with st.container(key="botanical_header"):
         brand, section, status = st.columns([2.25, 1.35, 1.55], vertical_alignment="center")
         with brand:
@@ -124,8 +146,9 @@ def render_header(predictor: PlantDiseasePredictor) -> None:
                 unsafe_allow_html=True,
             )
         with status:
+            status_label = "Model ready" if predictor is not None else "Model unavailable"
             st.markdown(
-                f'<div class="header-meta"><span><i class="status-dot"></i>Model ready</span><span>{len(predictor.mapping)} classes</span></div>',
+                f'<div class="header-meta"><span><i class="status-dot"></i>{status_label}</span><span>15 classes</span></div>',
                 unsafe_allow_html=True,
             )
             if st.button("New scan", key="header_new_scan", use_container_width=True):
@@ -155,11 +178,12 @@ def render_botanical_intro() -> None:
     )
 
 
-def render_feature_strip(predictor: PlantDiseasePredictor) -> None:
+def render_feature_strip(predictor: PlantDiseasePredictor | None) -> None:
+    class_count = len(predictor.mapping) if predictor is not None else len(PUBLIC_CLASS_REGISTER)
     items = (
         ("screen", "Image screening", "One clear specimen image"),
         ("attention", "Attention map", "See influential regions"),
-        ("classes", f"{len(predictor.mapping)} crop classes", "Stable model register"),
+        ("classes", f"{class_count} crop classes", "Stable model register"),
         ("guide", "Responsible review", "Confirm before action"),
     )
     cards = []
@@ -168,7 +192,7 @@ def render_feature_strip(predictor: PlantDiseasePredictor) -> None:
     st.markdown(f'<div class="feature-strip">{"".join(cards)}</div>', unsafe_allow_html=True)
 
 
-def render_active_panel(predictor: PlantDiseasePredictor) -> None:
+def render_active_panel(predictor: PlantDiseasePredictor | None) -> None:
     active = st.session_state.get("active_panel")
     if active == "guide":
         st.markdown('<div class="organic-panel"><div class="panel-kicker">FIELD GUIDE</div><h2>Screening notes</h2></div>', unsafe_allow_html=True)
@@ -182,7 +206,8 @@ def render_active_panel(predictor: PlantDiseasePredictor) -> None:
         )
     elif active == "classes":
         rows = []
-        for index, class_name in predictor.mapping.items():
+        mapping = predictor.mapping if predictor is not None else PUBLIC_CLASS_REGISTER
+        for index, class_name in mapping.items():
             kind = "HEALTHY" if is_healthy(class_name) else "CONDITION"
             rows.append(f'<div class="class-row"><span>{index:02d}</span><strong>{escape(readable_class_name(class_name))}</strong><em>{kind}</em></div>')
         st.markdown(
@@ -228,7 +253,19 @@ def render_metadata_strip(uploaded, image) -> None:
     )
 
 
-def render_preflight_panel(predictor: PlantDiseasePredictor) -> None:
+def render_preflight_panel(predictor: PlantDiseasePredictor | None) -> None:
+    if predictor is None:
+        st.markdown(
+            '<div class="evidence-panel model-preview-panel">'
+            '<div class="panel-kicker">PREVIEW ONLY</div><h2>Screening record is paused</h2>'
+            '<div class="evidence-row"><span>MODEL STATUS</span><strong><i class="status-dot unavailable-dot"></i> UNAVAILABLE</strong></div>'
+            f'<div class="evidence-row"><span>SUPPORTED CLASSES</span><strong>{len(PUBLIC_CLASS_REGISTER)}</strong></div>'
+            '<div class="evidence-row"><span>INPUT</span><strong>Preview only · no inference</strong></div>'
+            '<div class="evidence-row"><span>PRIVACY</span><strong>In-memory processing</strong></div>'
+            '<div class="soft-note">Your image can be previewed locally in this session, but no prediction, confidence score, or Grad-CAM map will be generated.</div></div>',
+            unsafe_allow_html=True,
+        )
+        return
     st.markdown(
         '<div class="evidence-panel">'
         '<div class="panel-kicker">READY TO REVIEW</div><h2>Your screening record</h2>'
@@ -239,6 +276,38 @@ def render_preflight_panel(predictor: PlantDiseasePredictor) -> None:
         '<div class="soft-note">Use a clear, well-lit view of a leaf or plant part. The classifier always selects one supported class.</div></div>',
         unsafe_allow_html=True,
     )
+
+
+def render_model_unavailable_panel() -> None:
+    st.markdown(
+        '<div class="model-unavailable-panel">'
+        '<div class="model-unavailable-kicker">MODEL STATUS</div>'
+        '<h2>Model unavailable</h2>'
+        '<p>The public demo interface is available, but the trained screening model is not included in this repository. '
+        'Run the application locally with approved model assets to enable prediction and Grad-CAM.</p>'
+        '<div class="model-unavailable-note">No prediction is being generated in this public demo.</div>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+    with st.expander("Why is this unavailable?"):
+        st.markdown(
+            "The model checkpoint and its supporting mapping/hash files are kept out of the public repository because their redistribution permissions are unresolved. "
+            "This page remains usable for interface review without inventing a disease label, confidence value, or attention map."
+        )
+    with st.expander("Run locally with approved model assets"):
+        st.markdown(
+            "Place lawfully obtained artifacts outside the public repository and configure the existing application without changing inference code:\n\n"
+            "```bash\n"
+            "export PLANT_DISEASE_CHECKPOINT=/path/to/best_model.keras\n"
+            "export PLANT_DISEASE_LABEL_MAPPING=/path/to/label_mapping.csv\n"
+            "export PLANT_DISEASE_ARTIFACT_HASHES=/path/to/artifact_hashes.json\n"
+            "streamlit run app/streamlit_app.py\n"
+            "```\n\n"
+            "Use only approved model assets and keep them private."
+        )
+    with st.expander("Technical details"):
+        st.markdown("The following relative runtime artifacts are absent from this public copy:")
+        st.code("\n".join(MODEL_ARTIFACT_RELATIVE_PATHS), language="text")
 
 
 def render_result_panel(prediction, gradcam) -> None:
@@ -286,7 +355,7 @@ def render_limitations() -> None:
     )
 
 
-def render_upload_section(predictor: PlantDiseasePredictor):
+def render_upload_section(predictor: PlantDiseasePredictor | None):
     st.markdown('<div id="upload-section" class="section-anchor"></div>', unsafe_allow_html=True)
     st.markdown(
         '<div class="section-heading"><div><div class="panel-kicker">01 / START WITH A SPECIMEN</div>'
@@ -309,16 +378,16 @@ def main() -> None:
     try:
         predictor = get_predictor(str(CHECKPOINT), str(MAPPING), str(ARTIFACT_HASHES))
     except Exception:
-        st.error("The model could not be loaded. Check the checkpoint, label mapping, and Phase 6 artifact paths.")
-        with st.expander("Technical details"):
-            st.code(f"checkpoint={CHECKPOINT}\nmapping={MAPPING}\nartifact_hashes={ARTIFACT_HASHES}")
-        return
+        predictor = None
 
     render_header(predictor)
     render_desktop_nav()
     render_botanical_intro()
     render_feature_strip(predictor)
     render_active_panel(predictor)
+    if predictor is None:
+        render_model_unavailable_panel()
+    render_limitations()
 
     uploaded = render_upload_section(predictor)
     image = None
@@ -336,6 +405,25 @@ def main() -> None:
             upload_error = str(exc)
             st.warning(f"Upload not accepted: {exc}")
 
+    if predictor is None:
+        if uploaded is not None and image is not None and not upload_error:
+            st.markdown('<div class="image-label">INPUT SPECIMEN PREVIEW</div>', unsafe_allow_html=True)
+            st.image(image, caption="Preview only — no screening performed", use_container_width=True)
+            render_metadata_strip(uploaded, image)
+            st.markdown(
+                '<div class="upload-unavailable-note"><strong>Screening is paused in the public demo.</strong>'
+                '<span>No prediction, confidence value, or Grad-CAM overlay is being generated.</span></div>',
+                unsafe_allow_html=True,
+            )
+        render_preflight_panel(None)
+        with st.expander("Instructions and limitations"):
+            st.markdown(
+                "Upload preview is available for interface review only. To screen an image, run this application locally with approved model assets.\n\n"
+                "The app remains an educational screening aid, not a confirmed diagnosis. Uploaded images are handled in memory and are not intentionally persisted."
+            )
+        render_mobile_nav()
+        return
+
     if uploaded is None or image is None or upload_error:
         render_preflight_panel(predictor)
         with st.expander("Instructions and limitations"):
@@ -347,7 +435,6 @@ def main() -> None:
                 "The project test accuracy was 86.125% on 3,092 held-out images; the >90% target was not achieved. "
                 "Near-duplicate or related plant captures may still cross dataset splits."
             )
-        render_limitations()
         render_mobile_nav()
         return
 
@@ -360,7 +447,6 @@ def main() -> None:
             st.rerun()
         st.caption("The model runs only after you start screening.")
         render_preflight_panel(predictor)
-        render_limitations()
         render_mobile_nav()
         return
 

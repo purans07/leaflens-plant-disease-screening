@@ -1,49 +1,43 @@
 # Plant Disease Aid
 
-## LeafLens — Deep Learning-Based Plant Disease Screening with Explainable AI
+## Deep-learning plant health screening with an explainable, botanical UI
 
-Plant Disease Aid is a local Streamlit application for educational plant-health screening. **Plant Disease Aid** is the user-facing product name; **LeafLens** is the project identity.
+[![Open hosted demo](https://img.shields.io/badge/Hosted%20UI-Open%20Streamlit-197565?logo=streamlit&logoColor=white)](https://leaflens-plant-disease-screening.streamlit.app)
 
-The application accepts one clear leaf image, returns a prediction within its supported class register, and displays a Grad-CAM attention overlay. It is a screening aid, not a confirmed diagnosis, and it does not provide pesticide products, dosages, or treatment prescriptions.
+Plant Disease Aid is a Streamlit screening aid for educational plant-health review. It accepts one clear leaf image, predicts one of 15 supported crop classes when approved local model assets are configured, and displays a Grad-CAM attention overlay. It is not a confirmed diagnosis and does not provide pesticide products, dosages, or treatment prescriptions.
 
-## Features
+The public repository intentionally ships the complete interface and source code without the trained checkpoint, dataset, private images, manifests, or evaluation artifacts. Consequently, the hosted demo currently provides a complete model-unavailable experience and generates no public predictions.
 
-- Warm, light botanical Streamlit interface with responsive mobile layout.
-- Explicit upload and screening workflow.
-- MobileNetV2-based 15-class classifier integration.
-- Model confidence, class index, and responsible-use guidance.
-- Grad-CAM visual explanation using the model's `Conv_1` convolutional layer.
-- In-memory upload handling; uploads are not intentionally persisted by the app.
-- Local tests for the presentation layer and, when private model/data assets are available, inference regression tests.
+## Hosted interface
 
-## Screenshot
+Open the [public Streamlit UI](https://leaflens-plant-disease-screening.streamlit.app). It demonstrates the light botanical product experience, upload preview flow, Guide section, Supported Classes section, privacy notices, and honest unavailable-model state.
 
-The repository intentionally does not include screenshots containing local paths, private files, or unreviewed user data. Add a redacted public screenshot to this section only after manual review. The live product branding is **Plant Disease Aid** with the subtitle **Plant health screening**.
+### Portfolio screenshots
 
-## Technology stack
+| Home and screening flow | Model-unavailable state |
+| --- | --- |
+| ![Plant Disease Aid home screen](assets/screenshots/home-hosted.png) | ![Honest model-unavailable state](assets/screenshots/model-unavailable-hosted.png) |
 
-- Python
-- TensorFlow / Keras
-- MobileNetV2 with ImageNet initialization
-- Streamlit
-- NumPy and Pillow
-- Matplotlib for Grad-CAM rendering
-- `unittest`/`pytest`-compatible test modules
+| Guide | Supported classes |
+| --- | --- |
+| ![Field guide section](assets/screenshots/guide-hosted.png) | ![Supported class register](assets/screenshots/supported-classes-hosted.png) |
 
-## Workflow
+| Upload / preview workflow | Mobile layout |
+| --- | --- |
+| ![Upload workflow](assets/screenshots/upload-hosted.png) | ![Mobile hosted layout](assets/screenshots/mobile-hosted.png) |
 
-1. Start the local Streamlit app.
+The screenshots are public UI evidence only. They do not prove prediction correctness, production readiness, or mobile-device behavior.
+
+## Product workflow
+
+1. Open the local or hosted interface.
 2. Upload one clear JPG, PNG, or WEBP leaf image.
-3. Review the image metadata and explicitly start screening.
-4. Read the predicted class, confidence score, and class index.
-5. Inspect the original image beside the Grad-CAM attention overlay.
-6. Compare visible symptoms with trusted local agricultural or extension resources and consult a qualified expert before acting.
+3. Review the preview and safe file metadata.
+4. In an approved local model environment, run screening.
+5. Review the predicted class, confidence score, class index, and Grad-CAM overlay.
+6. Compare visible symptoms with trusted agricultural or extension resources and consult a qualified expert before acting.
 
-## Model details
-
-The project uses a MobileNetV2 classifier with a 224×224 input and MobileNetV2 preprocessing applied once outside the saved model. The selected transfer-learning run used ImageNet initialization with the pretrained base frozen during the recorded training stage. Grad-CAM discovers the nested MobileNetV2 base and uses its final convolutional layer, recorded as `Conv_1` for the verified model.
-
-The trained checkpoint, label mapping, artifact hashes, dataset, manifests, and evaluation outputs are intentionally excluded from this public source-only copy. The model and ImageNet-related redistribution terms must be reviewed before any checkpoint is published.
+When the public model is unavailable, the upload preview remains available but screening is disabled. No prediction, confidence value, or Grad-CAM image is fabricated.
 
 ## Supported classes
 
@@ -65,47 +59,88 @@ The stable register contains 15 classes:
 14. Tomato — Tomato mosaic virus
 15. Tomato — healthy
 
-## Installation and local run
+## Model and explainability
 
-Create a Python environment, then install the pinned application requirements:
+The verified private run uses MobileNetV2 with a 224×224 input and MobileNetV2 preprocessing applied once outside the saved model. The recorded transfer-learning run initialized the base with ImageNet weights and kept the pretrained base frozen during the recorded training stage. Grad-CAM discovers the nested MobileNetV2 base and uses its final convolutional layer, recorded as `Conv_1` for the verified model.
+
+The public copy excludes the checkpoint, stable label mapping, artifact hashes, dataset, manifests, private images, training logs, and evaluation outputs. Model and ImageNet-related redistribution terms must be reviewed before any checkpoint is published.
+
+## Interface design
+
+- Light botanical palette with teal, leaf green, sage, cream, sand, terracotta, and charcoal text.
+- Original leaf-based product mark; no Gemini, Google, sparkle, or four-point-star branding.
+- Responsive header and mobile-first layout with no intentional horizontal overflow.
+- Full model-unavailable state that keeps upload, Guide, Classes, privacy, and safety guidance visible.
+- In-memory upload handling; uploads are not intentionally persisted by the app.
+
+## Technology
+
+- Python
+- TensorFlow / Keras
+- MobileNetV2 with ImageNet initialization
+- Streamlit
+- NumPy and Pillow
+- Matplotlib for Grad-CAM rendering
+- `unittest` and pytest-compatible test modules
+
+## Repository layout
+
+```text
+app/
+  streamlit_app.py             # Streamlit UI and unavailable-model state
+  inference.py                 # Verified model, mapping, preprocessing, Grad-CAM integration
+  ui/styles.css                # Public botanical presentation layer
+  tests/                       # Public presentation checks
+docs/
+  public_model_unavailable_mode.md
+  public-release-notes.md
+reports/
+  phase11_2_public_ui_verification.md
+  phase12_portfolio_verification.md
+assets/screenshots/            # Public UI screenshots only
+```
+
+## Local installation and run
+
+Create a Python environment, then install the public requirements:
 
 ```bash
 python -m pip install -r requirements.txt
-streamlit run app/streamlit_app.py
+python -m streamlit run app/streamlit_app.py
 ```
 
-This public copy starts the interface but does not include a trained checkpoint or the stable mapping. The app therefore reports that the model cannot be loaded until permitted local assets are supplied. It must not be treated as a fully functional inference release until those assets are obtained lawfully and configured explicitly.
+The source-only public copy starts without model assets and reports that the model is unavailable. It must not be treated as an inference release until permitted local assets are obtained lawfully and configured explicitly.
 
-For a permitted local model bundle outside this repository, configure paths without editing source files:
+For a permitted private model bundle outside this repository, configure paths without editing source files:
 
 ```bash
 export PLANT_DISEASE_CHECKPOINT=/absolute/path/to/best_model.keras
 export PLANT_DISEASE_LABEL_MAPPING=/absolute/path/to/label_mapping.csv
 export PLANT_DISEASE_ARTIFACT_HASHES=/absolute/path/to/artifact_hashes.json
-streamlit run app/streamlit_app.py
+python -m streamlit run app/streamlit_app.py
 ```
 
-The application supports `PLANT_DISEASE_PROJECT_ROOT` and `PLANT_DISEASE_MAX_UPLOAD_MB` as documented environment overrides. Do not commit secrets or private asset paths.
+The app also supports `PLANT_DISEASE_PROJECT_ROOT` and `PLANT_DISEASE_MAX_UPLOAD_MB` as documented environment overrides. Do not commit credentials, secrets, private absolute paths, or binary model assets.
 
 ## Testing
 
-Run the public-copy checks with:
-
 ```bash
+python -m pip install -r requirements.txt
 python -m pip check
 python -m compileall app
+python -m unittest discover -s app/tests -p 'test_*.py' -v
 python -m pytest -q
 ```
 
-The public source-only copy can verify imports, compilation, presentation, responsive CSS guards, branding, and safety text. Full checkpoint prediction and Grad-CAM regression require the excluded, lawfully obtained model bundle, mapping, artifact hashes, and compatible test fixtures. No model result is claimed without those resources.
+The public checks cover compilation, presentation, responsive CSS guards, branding, safety text, and model-unavailable behavior. Full checkpoint prediction and Grad-CAM regression require the excluded, lawfully obtained model bundle, mapping, artifact hashes, and compatible private fixtures.
 
 ## Dataset, licensing, and privacy
 
-The training work used a PlantVillage-derived dataset and ImageNet initialization. The dataset, archive, private images, manifests, checkpoints, and generated evaluation outputs are not distributed here. Dataset, pretrained-weight, dependency, and source-code licenses must be verified independently before redistribution. This repository does not grant rights to the excluded assets.
+The research workflow used a PlantVillage-derived dataset and ImageNet initialization. The dataset, archive, private images, manifests, checkpoints, training logs, and generated evaluation outputs are not distributed here. Dataset, pretrained-weight, dependency, and source-code licenses must be verified independently before redistribution. This repository does not grant rights to excluded assets.
 
 The app is designed for local processing. Uploaded images are decoded in memory and are not intentionally persisted by the application. Do not upload personal, confidential, or otherwise restricted images to an environment you do not control.
 
-## Known limitations
+## Responsible use and known limits
 
 - The classifier is closed-set and always chooses one supported class, even for an unrelated plant or unfamiliar condition.
 - Confidence is an uncalibrated model score, not proof of correctness or an out-of-scope detector.
@@ -113,15 +148,16 @@ The app is designed for local processing. Uploaded images are decoded in memory 
 - Controlled PlantVillage-derived performance does not establish performance on real farm photographs.
 - Near-duplicate or related plant captures may still cross dataset splits.
 - The public source-only copy cannot perform model inference until permitted assets are supplied.
+- Treat every output as an educational screening signal; consult a qualified agricultural expert before treatment decisions.
 
-## Responsible use
+## Future work
 
-Treat every output as an educational screening signal. Inspect more than one image when possible, compare symptoms with trusted local resources, and consult a qualified agricultural expert or local authority before treatment decisions. The app does not confirm a diagnosis.
-
-## Future improvements
-
-- Add a reviewed public screenshot and a repository license after rights approval.
+- Resolve and document model/checkpoint redistribution rights before enabling public prediction.
 - Add calibrated confidence and out-of-scope detection.
 - Evaluate on diverse, real-world field photographs.
 - Improve plant-instance separation and duplicate-aware validation.
-- Provide an explicit, documented model-download workflow after checkpoint redistribution is approved.
+- Provide an explicit, documented model-download workflow after approval.
+
+## Author
+
+Project author: [purans07](https://github.com/purans07)

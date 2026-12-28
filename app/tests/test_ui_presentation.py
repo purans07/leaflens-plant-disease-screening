@@ -23,6 +23,8 @@ class PresentationLayerTests(unittest.TestCase):
             ".evidence-panel",
             ".st-key-mobile_nav",
             "@media (max-width:900px)",
+            "flex-direction:column",
+            "width:100% !important",
         ):
             self.assertIn(token, css)
         self.assertNotIn("http://", css)

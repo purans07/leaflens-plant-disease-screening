@@ -12,19 +12,19 @@ The public repository intentionally ships the complete interface and source code
 
 Open the [public Streamlit UI](https://leaflens-plant-disease-screening.streamlit.app). It demonstrates the light botanical product experience, upload preview flow, Guide section, Supported Classes section, privacy notices, and honest unavailable-model state.
 
-### Portfolio screenshots
+## Application Preview
 
-| Home and screening flow | Model-unavailable state |
-| --- | --- |
-| ![Plant Disease Aid home screen](assets/screenshots/home-hosted.png) | ![Honest model-unavailable state](assets/screenshots/model-unavailable-hosted.png) |
+### Public hosted interface
 
-| Guide | Supported classes |
-| --- | --- |
-| ![Field guide section](assets/screenshots/guide-hosted.png) | ![Supported class register](assets/screenshots/supported-classes-hosted.png) |
+![Plant Disease Aid home interface](assets/screenshots/home-hosted.png)
 
-| Upload / preview workflow | Mobile layout |
-| --- | --- |
-| ![Upload workflow](assets/screenshots/upload-hosted.png) | ![Mobile hosted layout](assets/screenshots/mobile-hosted.png) |
+![Upload and image preview workflow](assets/screenshots/upload-hosted.png)
+
+![Model-unavailable state](assets/screenshots/model-unavailable-hosted.png)
+
+![Mobile responsive layout](assets/screenshots/mobile-hosted.png)
+
+Additional hosted views: [Guide](assets/screenshots/guide-hosted.png) and [Supported Classes](assets/screenshots/supported-classes-hosted.png).
 
 The screenshots are public UI evidence only. They do not prove prediction correctness, production readiness, or mobile-device behavior.
 

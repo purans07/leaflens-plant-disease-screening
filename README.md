@@ -28,6 +28,24 @@ Additional hosted views: [Guide](assets/screenshots/guide-hosted.png) and [Suppo
 
 The screenshots are public UI evidence only. They do not prove prediction correctness, production readiness, or mobile-device behavior.
 
+## Local Verified Inference
+
+The following screenshots were captured from the private local application with approved model assets configured. They demonstrate the full inference and Grad-CAM workflow.
+
+The public hosted demo currently provides the interface only because redistribution permission for the trained checkpoint and related assets is unresolved.
+
+![Local model-ready application](assets/screenshots/local/local-model-ready.png)
+
+![Local prediction result](assets/screenshots/local/local-prediction-result.png)
+
+![Local Grad-CAM comparison](assets/screenshots/local/local-gradcam-comparison.png)
+
+![Local upload workflow](assets/screenshots/local/local-upload-workflow.png)
+
+![Supported plant classes](assets/screenshots/local/local-supported-classes.png)
+
+These screenshots are visual evidence of the private local application. They do not prove that the public hosted application currently performs predictions, production readiness, or confirmed diagnosis.
+
 ## Product workflow
 
 1. Open the local or hosted interface.
